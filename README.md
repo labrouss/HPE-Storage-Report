@@ -64,11 +64,11 @@ Run from inside the cloned toolkit folder:
 
 ```powershell
 # Minimal — HTML report, last 60 minutes, prompts for credentials
-pwsh ./HPE-Storage-Report.ps1 -StorageIP 10.1.2.39
+pwsh ./HPE-Storage-Report.ps1 -StorageIP 10.10.1.11
 
 # Full options
 pwsh ./HPE-Storage-Report.ps1 `
-    -StorageIP        10.1.2.39 `
+    -StorageIP        10.10.1.11 `
     -ArrayType        3par `
     -OutputFormat     Both `
     -ReportPath       /var/www/reports `
@@ -76,7 +76,7 @@ pwsh ./HPE-Storage-Report.ps1 `
 
 # Run from a different directory using -ModulePath
 pwsh /opt/scripts/HPE-Storage-Report.ps1 `
-    -StorageIP  10.1.2.39 `
+    -StorageIP  10.10.1.11 `
     -ModulePath /opt/HPEStoragePowerShellToolkit/HPEStorage.psd1
 ```
 
@@ -144,7 +144,7 @@ pwsh /opt/scripts/HPE-Storage-Report.ps1 `
 # Daily report at 06:00, last 24 hours
 0 6 * * * cd /opt/HPEStoragePowerShellToolkit && \
   pwsh ./HPE-Storage-Report.ps1 \
-    -StorageIP 10.1.2.39 \
+    -StorageIP 10.10.1.11 \
     -ArrayType 3par \
     -Credential (Import-Clixml /etc/hpe/cred.xml) \
     -OutputFormat Both \
@@ -160,7 +160,7 @@ Get-Credential | Export-Clixml /etc/hpe/cred.xml
 
 # Use in script
 $cred = Import-Clixml /etc/hpe/cred.xml
-pwsh ./HPE-Storage-Report.ps1 -StorageIP 10.1.2.39 -Credential $cred
+pwsh ./HPE-Storage-Report.ps1 -StorageIP 10.10.1.11 -Credential $cred
 ```
 
 ---
