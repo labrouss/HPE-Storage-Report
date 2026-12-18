@@ -266,7 +266,7 @@ $sysInfo    = Collect { Get-A9System }                                'System in
 $nodeList   = Collect { Get-A9Node }                                  'Nodes (CLI)'
 $cageList   = Collect { Get-A9Cage }                                  'Cages (CLI)'
 $portList   = Collect { Get-A9Port }                                  'Ports (API)'
-$fcPorts    = Collect { Get-A9HostPorts_CLI | Where-Object { $_.Type -eq 'host' -and $_.Protocol -eq 'FC' } }                               'FC Ports detail (CLI)'
+$fcPorts    = Collect { Get-A9HostPorts_CLI | Where-Object { $p = $_.PSObject.Properties; $p['Type'] -and $p['Protocol'] -and $p['Type'].Value -eq 'host' -and $p['Protocol'].Value -eq 'FC' } }                               'FC Ports detail (CLI)'
 $diskList   = Collect { Get-A9PDCapacityReports }                     'Physical disks (API)'
 $healthInfo = Collect { try { Get-A9Health -Lite } catch { Get-A9Health } }                                'Health (CLI)'
 $alertList  = Collect { Get-A9Alert }                                 'Alerts (CLI)'
@@ -284,7 +284,7 @@ Write-Host '  [Volumes]'
 $vvList     = Collect { Get-A9Vv }                                    'Volumes (API)'
 $vvSetList  = Collect { Get-A9VvSet }                                 'VV Sets (API)'
 $vvSpaceRpt = Collect { Get-A9VvSpaceReports }                        'VV space reports (API)'
-$vvSrSpace  = Collect { if (Get-Command Get-A9VvList -ErrorAction SilentlyContinue) { Get-A9VvList } else { Get-A9VvList_CLI } }                                 'VV list (CLI)'
+$vvSrSpace  = Collect { & (Get-Module HPEStorage | Select-Object -First 1) { Get-A9VvList } }                                 'VV list (CLI)'
 
 #── 4. Hosts  (API) ──────────────────────────────────────────────────────────
 Write-Host '  [Hosts]'
