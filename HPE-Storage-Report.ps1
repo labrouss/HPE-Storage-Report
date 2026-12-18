@@ -160,9 +160,17 @@ function gv ($obj, [string]$prop) {
 
 # Run a collection scriptblock; warn and return $null on failure
 function Collect ([scriptblock]$sb, [string]$label) {
+    $script:_collectTotal = 1 + [int]$script:_collectTotal
     try {
-        $r = & $sb
-        Write-Host "    [OK] $label" -ForegroundColor Green
+        # Stop on non-terminating errors too, otherwise failures are reported as [OK] with no data
+        $r = & { $ErrorActionPreference = 'Stop'; & $sb }
+        $n = @($r | Where-Object { $null -ne $_ }).Count
+        if ($n -eq 0) {
+            Write-Warning "    [--] $label : returned no data"
+            return $null
+        }
+        $script:_collectOk = 1 + [int]$script:_collectOk
+        Write-Host "    [OK] $label ($n)" -ForegroundColor Green
         return $r
     } catch {
         Write-Warning "    [--] $label : $($_.Exception.Message)"
@@ -369,6 +377,12 @@ $srLink = Collect {
 $diskInfo = Collect { Get-A9Disk -State } 'Disk state              (API)'
 
 $cpgStatApi  = Collect { Get-A9CPGStatisticalDataReports } 'CPG stats              (API)'
+
+if (-not $script:_collectOk) {
+    Write-Error "No data could be collected from $StorageIP ($($script:_collectTotal) queries all failed or were empty). Report not generated - see [--] lines above."
+    exit 2
+}
+Write-Host "  Collected $($script:_collectOk)/$($script:_collectTotal) datasets" -ForegroundColor Cyan
 
 #endregion
 
