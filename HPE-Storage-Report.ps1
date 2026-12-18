@@ -226,6 +226,24 @@ try {
     exit 1
 }
 
+# Newer toolkit builds reload the module after connect, which can leave the
+# Get-A9* commands outside this script's scope. Re-import globally if needed.
+if (-not (Get-Command Get-A9System -ErrorAction SilentlyContinue)) {
+    Write-Host '  [..] Get-A9* commands not visible - re-importing globally' -ForegroundColor Yellow
+    $tkDir = Split-Path -Parent $resolvedModule.Path
+    try { Import-Module $resolvedModule.Path -Force -Global -ErrorAction Stop } catch { Write-Warning "Global re-import failed: $_" }
+    foreach ($sub in (Get-ChildItem -Path $tkDir -Recurse -Filter '*.psd1' -ErrorAction SilentlyContinue |
+                      Where-Object { $_.Name -match 'HPEAlletra9000andPrimeraand3Par_(API|CLI)|HPE3ParFilePersona' })) {
+        try { Import-Module $sub.FullName -Force -Global -ErrorAction Stop } catch { Write-Warning "Could not import $($sub.Name): $_" }
+    }
+}
+if (-not (Get-Command Get-A9System -ErrorAction SilentlyContinue)) {
+    Write-Host '  Available commands in loaded HPE modules:' -ForegroundColor Yellow
+    Get-Command -Module HPE* -ErrorAction SilentlyContinue | Select-Object -First 30 -ExpandProperty Name | ForEach-Object { Write-Host "    $_" }
+    Write-Error 'Get-A9* commands are not available after Connect-HPESAN. Aborting instead of producing an empty report. Run: Get-Command -Module HPEStorage | Select Name'
+    exit 1
+}
+
 #endregion
 
 #region ── Data Collection ───────────────────────────────────────────────────────
