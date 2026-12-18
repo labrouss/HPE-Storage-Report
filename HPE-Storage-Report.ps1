@@ -159,8 +159,10 @@ function gv ($obj, [string]$prop) {
 }
 
 # Run a collection scriptblock; warn and return $null on failure
+$script:_collectTotal = 0
+$script:_collectOk    = 0
 function Collect ([scriptblock]$sb, [string]$label) {
-    $script:_collectTotal = 1 + [int]$script:_collectTotal
+    $script:_collectTotal++
     try {
         # Stop on non-terminating errors too, otherwise failures are reported as [OK] with no data
         $r = & { $ErrorActionPreference = 'Stop'; & $sb }
@@ -169,7 +171,7 @@ function Collect ([scriptblock]$sb, [string]$label) {
             Write-Warning "    [--] $label : returned no data"
             return $null
         }
-        $script:_collectOk = 1 + [int]$script:_collectOk
+        $script:_collectOk++
         Write-Host "    [OK] $label ($n)" -ForegroundColor Green
         return $r
     } catch {
@@ -264,9 +266,9 @@ $sysInfo    = Collect { Get-A9System }                                'System in
 $nodeList   = Collect { Get-A9Node }                                  'Nodes (CLI)'
 $cageList   = Collect { Get-A9Cage }                                  'Cages (CLI)'
 $portList   = Collect { Get-A9Port }                                  'Ports (API)'
-$fcPorts    = Collect { Get-A9FcPorts }                               'FC Ports detail (CLI)'
+$fcPorts    = Collect { Get-A9HostPorts_CLI | Where-Object { $_.Type -eq 'host' -and $_.Protocol -eq 'FC' } }                               'FC Ports detail (CLI)'
 $diskList   = Collect { Get-A9PDCapacityReports }                     'Physical disks (API)'
-$healthInfo = Collect { Get-A9Health }                                'Health (CLI)'
+$healthInfo = Collect { try { Get-A9Health -Lite } catch { Get-A9Health } }                                'Health (CLI)'
 $alertList  = Collect { Get-A9Alert }                                 'Alerts (CLI)'
 $inventory  = Collect { Get-A9Inventory }                             'Inventory (CLI)'
 
@@ -282,7 +284,7 @@ Write-Host '  [Volumes]'
 $vvList     = Collect { Get-A9Vv }                                    'Volumes (API)'
 $vvSetList  = Collect { Get-A9VvSet }                                 'VV Sets (API)'
 $vvSpaceRpt = Collect { Get-A9VvSpaceReports }                        'VV space reports (API)'
-$vvSrSpace  = Collect { Get-A9VvList }                                 'VV list (CLI)'
+$vvSrSpace  = Collect { if (Get-Command Get-A9VvList -ErrorAction SilentlyContinue) { Get-A9VvList } else { Get-A9VvList_CLI } }                                 'VV list (CLI)'
 
 #── 4. Hosts  (API) ──────────────────────────────────────────────────────────
 Write-Host '  [Hosts]'
